@@ -13,7 +13,6 @@ Preserve its current architecture, functionality, and visual design.
 - AI: Gemini via `@google/generative-ai`, in `app/api/*/route.js`.
 - UI libraries: `@dnd-kit/sortable`, `react-toastify`.
 - Language: JavaScript, being migrated to TypeScript incrementally. `typescript` is not installed yet.
-- State management: TODO, fill in after Phase Three exploration.
 - No test script exists yet. Check with `npm run lint` and, once TypeScript is set up, `npx tsc --noEmit`.
 
 Do not add libraries without explaining why and getting approval.
