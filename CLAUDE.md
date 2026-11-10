@@ -8,7 +8,7 @@ Preserve its current architecture, functionality, and visual design.
 ## Tech stack (from package.json)
 
 - Next.js 16.2.10 (App Router, `app/`) and React 19.2.4, with the React Compiler enabled (`reactCompiler: true` in `next.config.mjs`).
-- Styling: plain CSS in `app/globals.css` and `app/app.css`. Tailwind is installed but not used; don't use it.
+- Styling: plain CSS in `app/globals.css` and `app/app.css`. Do not add a CSS framework.
 - Auth: Clerk (`@clerk/nextjs`). Database: Supabase (`@supabase/supabase-js`).
 - AI: Gemini via `@google/generative-ai`, in `app/api/*/route.js`.
 - UI libraries: `@dnd-kit/sortable`, `react-toastify`.
