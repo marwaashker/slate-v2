@@ -42,7 +42,7 @@ export default function Home() {
   const supabase = useSupabase();
   const { user } = useUser();
 
-  console.log("user", user);
+
 
 
 
@@ -428,8 +428,8 @@ export default function Home() {
         />
 
         <div className="topbar">
-          <div className='flex flex-row'>
-            <div className='m-auto'>
+          <div className='topbar-row'>
+            <div className='topbar-center'>
               <h1 className="app-title">Slate.</h1>
               <PrioritySuggestion todayTasks={todayTasks} />
 
