@@ -1,7 +1,7 @@
 "use client"
-
+import type { Column } from "../app/types";
 export function buildWeek() {
-  const weeks = []
+  const weeks:Column[] = []
   const today = new Date()
 
   for (let i = 0; i < 7; i++) {
