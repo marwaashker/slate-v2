@@ -1,13 +1,13 @@
 # TypeScript Learning Progress
 
-Last updated: 2026-11-30
+Last updated: 2026-12-02
 
 ## A. Migration progress
 
 - **Inspected:** `middleware.js`, `app/layout.js`, `app/page.js`, `utils/buildWeeks.js`
-- **Migrated:** `utils/buildWeeks.ts` (new shared types in `app/types.ts`)
-- **In progress:** nothing; TypeScript setup done
-- **Remaining:** `app/components/*`, `app/hooks/useSupabase.js`, `app/lib/*`, `app/api/*/route.js`, sign-in and sign-up pages, `app/layout.js`, `app/page.js`, `middleware.js`
+- **Migrated:** `utils/buildWeeks.ts`, `app/components/board.tsx` (typed by Claude as a worked example), `app/components/column.tsx`, `taskList.tsx`, `taskItem.tsx`, `taskInput.tsx`, `DailyBriefing.tsx`, `PrioritySuggestion.tsx`, `ChatPanel.tsx`, `app/lib/api.ts` (typed by developer) (shared types in `app/types.ts`)
+- **In progress:** `app/lib/supabase.js` and `app/hooks/useSupabase.js` are next. Migration work is not committed (developer's choice).
+- **Remaining:** `app/components/omptimizedcode.jsx`, `app/hooks/useSupabase.js`, `app/lib/*`, `app/api/*/route.js`, sign-in and sign-up pages, `app/layout.js`, `app/page.js`, `middleware.js`
 
 ### Issues and decisions
 
@@ -31,10 +31,12 @@ Statuses: Not started, Learning, Practicing, Mastered.
 | Array types | Learning |
 | Function return types | Not started |
 | Interfaces vs. type aliases | Not started |
-| Optional properties, narrowing | Not started |
-| Component props, events, hooks | Not started |
+| Optional properties, narrowing | Learning |
+| Component props, events, hooks | Learning |
+| Function types and `void` | Learning |
 | Discriminated unions | Not started |
-| Generics and utility types | Not started |
+| Generics | Learning |
+| Utility types (`Record`, `Pick`) | Practicing |
 | `unknown` vs. `any`, type guards | Not started |
 | `useMemo` / `useCallback` / `memo` and React Compiler (after migration) | Not started |
 
@@ -48,6 +50,7 @@ Statuses: Not started, Learning, Practicing, Mastered.
 - `useState(fn)` vs. `useState(value)`: had it reversed. The function runs only on the first render.
 - Reading object spread: find the `task`/`tasks` bug.
 - Mixed `string` and `number` ids.
+- Choosing a type from what the code does with the data (`string[]` vs. `Task[]`).
 - Values (`const`) vs. types (`type`).
 - `Task` vs. `Task[]`; types describe, they don't "return".
 - Field names vs. type names (renamed `tasks` to `task` by accident).
@@ -72,3 +75,30 @@ Statuses: Not started, Learning, Practicing, Mastered.
 - **Understood well:** annotating `weeks: Column[]` and leaving the rest to inference.
 - **Needs practice:** see Weak areas.
 - **Next task:** pick the first small component to become `.tsx` (typed props).
+
+### Component props
+
+- **Accomplished:** `board` and `column` are `.tsx`; `tsc` passes.
+- **Concepts introduced:** props types, function types, `void`, hover popups vs. errors, extra-prop errors.
+- **Understood well:** wrote `ColumnProps`; spotted the unused `columns` prop.
+- **Needs practice:** deriving types from data flow.
+- **Noted for later:** `addSubtasks` does not save to Supabase.
+- **Next task:** convert `taskList`.
+
+### Board components finished
+
+- **Accomplished:** `taskList` and `taskItem` are `.tsx`; the four board components type-check.
+- **Concepts introduced:** optional props, `Record`, `useState<string | null>`, `CSSProperties`, utility types.
+- **Understood well:** chose `Pick<Task, 'priority'>` correctly.
+- **Needs practice:** generics, annotating an array to narrow its element type.
+- **Noted for later:** `handleSubtasks` in `taskItem` returns early on cooldown while still loading.
+- **Next task:** convert `taskInput`.
+
+### Remaining components and `api.ts` (2026-12-02)
+
+- **Accomplished:** `taskInput`, `DailyBriefing`, `PrioritySuggestion`, `ChatPanel` and `app/lib/api.ts` are TypeScript; `tsc` passes.
+- **Concepts introduced:** `SubmitEvent`, `instanceof Error` narrowing, `useRef<HTMLDivElement>`, object literal widening (`role: string`), annotating a variable to check a literal, `Promise<T>` return types, API data typed from the route code (`ParsedTask`, `string[]`).
+- **Understood well:** found the `id: number` for chat messages from the code; read the API route to get the response shape.
+- **Needs practice:** types do not validate external data (Gemini may not return a valid `Priority`).
+- **Noted for later:** `ChatPanel` never calls `setLoading(true)`; `res.json()` is still `any` inside `api.ts`.
+- **Next task:** `app/lib/supabase.js`, then `useSupabase.js`.

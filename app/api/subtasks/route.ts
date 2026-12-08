@@ -1,10 +1,13 @@
 import { GoogleGenerativeAI } from "@google/generative-ai"
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
+const gemAPIKey = process.env.GEMINI_API_KEY;
+if (!gemAPIKey) throw new Error('Generative AI client not initialized');
+const genAI = new GoogleGenerativeAI(gemAPIKey)
 
-export async function POST(req) {
+export async function POST(req: Request) {
     try {
-        const { label } = await req.json()
+        const { label } : {label:string} = await req.json()
+
 
         const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" })
 
@@ -26,6 +29,6 @@ Break this task into subtasks: "${label}"
         return Response.json(parsed)
     } catch (err) {
         console.error('subtasks error:', err)
-        return Response.json({ error: err.message }, { status: 500 })
+        return Response.json({ error: err instanceof Error && err.message }, { status: 500 })
     }
 }

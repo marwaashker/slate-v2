@@ -1,6 +1,18 @@
 "use client"
+import type { Task } from '../types';
 
-function DailyBriefing({ todayTasks, setBriefOpen, briefOpen, briefing, loading, error }) {
+type DailyBriefingProps = {
+todayTasks: Task[];
+setBriefOpen:(isOpen:boolean)=>void ;
+briefOpen: boolean;
+briefing:string;
+loading:boolean;
+error:string | null;
+
+
+}
+
+function DailyBriefing({ todayTasks, setBriefOpen, briefOpen, briefing, loading, error }: DailyBriefingProps) {
 
     return (
         <div className="briefing-card">

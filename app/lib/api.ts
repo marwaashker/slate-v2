@@ -1,8 +1,9 @@
 // lib/api.js
 // all frontend AI calls go through here
 // these hit the server, not Gemini directly
+import type { Task, ColumnData, ChatMessages, ParsedTask } from '../types';
 
-export async function fetchDailyBriefing(tasks, onChunk) {
+export async function fetchDailyBriefing(tasks: Task[], onChunk: (chunk: string) => void) {
   const res = await fetch('/api/brief', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -31,7 +32,7 @@ export async function fetchDailyBriefing(tasks, onChunk) {
   }
 }
 
-export async function fetchParseTask(input) {
+export async function fetchParseTask(input: string): Promise<ParsedTask> {
   const res = await fetch('/api/parse-task', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -52,7 +53,7 @@ export async function fetchParseTask(input) {
   return data // { label, priority, day }
 }
 
-export async function fetchPriority(tasks, onChunk) {
+export async function fetchPriority(tasks: Task[], onChunk: (chunk: string) => void) {
   const res = await fetch('/api/priority', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -80,7 +81,7 @@ export async function fetchPriority(tasks, onChunk) {
 
 }
 
-export async function fetchSubtasks(label) {
+export async function fetchSubtasks(label: string) : Promise<string[]> {
   const res = await fetch('/api/subtasks', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -93,7 +94,7 @@ export async function fetchSubtasks(label) {
 
 
 
-export async function fetchChat(columns, history, message, onChunk) {
+export async function fetchChat(columns: ColumnData[], history: ChatMessages[], message: string, onChunk: (chunk: string) => void) {
   const res = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
