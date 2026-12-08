@@ -1,11 +1,19 @@
 "use client"
 
-import { useState, useRef, useEffect, startTransition } from 'react'
+import { useState, useRef, useEffect, startTransition , type SubmitEvent } from 'react'
 import { fetchChat } from '../lib/api'
+import type { ColumnData ,ChatMessages} from '../types'
+
+type ChatPanelProps = {
+columns: ColumnData[];
+isOpen: boolean;
+onClose: () => void;
+
+}
 
 
-function ChatPanel({ columns, isOpen, onClose }) {
-    const [messages, setMessages] = useState([
+function ChatPanel({ columns, isOpen, onClose }: ChatPanelProps) {
+    const [messages, setMessages] = useState<ChatMessages[]>([
         {
             id: 1,
             role: 'assistant',
@@ -15,7 +23,7 @@ function ChatPanel({ columns, isOpen, onClose }) {
     const [input, setInput] = useState('')
     const [loading, setLoading] = useState(false);
     const [lastCall, setLastCall] = useState(0);
-    const bottomRef = useRef(null);
+    const bottomRef = useRef<HTMLDivElement | null>(null);
     const COOLDOWN_MS = 8000;
 
     // auto scroll to bottom on new message
@@ -23,7 +31,7 @@ function ChatPanel({ columns, isOpen, onClose }) {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
     }, [messages])
 
-    async function handleSubmit(e) {
+    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault()
         if (!input.trim() || loading) return;
         const now = Date.now();
@@ -42,10 +50,10 @@ function ChatPanel({ columns, isOpen, onClose }) {
         // add user message immediately
         const userMessage = input.trim()
         setInput('');
-        const userMsg = { id: Date.now(), role: 'user', text: userMessage }
+        const userMsg : ChatMessages = { id: Date.now(), role: 'user', text: userMessage }
         setMessages(prev => [...prev, userMsg])
         const assistantId = Date.now() + 1;
-        const assistantMsg = {
+        const assistantMsg :ChatMessages = {
             id: assistantId,
             role: 'assistant',
             text: ''
@@ -63,7 +71,7 @@ function ChatPanel({ columns, isOpen, onClose }) {
             // pass history without the welcome message
 
             const history = messages.slice(1)
-            await fetchChat(columns, history, userMessage, (chunk) => {
+            await fetchChat(columns, history, userMessage, (chunk: string) => {
                 startTransition(() => {
                     setMessages(prev => prev.map(msg =>
                         msg.id === assistantId
@@ -77,7 +85,7 @@ function ChatPanel({ columns, isOpen, onClose }) {
             setMessages(prev => prev.map(msg =>
                 msg.id === assistantId
                     ? {
-                        ...msg, text: err.message.includes('Too many requests')
+                        ...msg, text: err instanceof Error && err.message.includes('Too many requests')
                             ? 'Too many requests — wait a moment.'
                             : 'Something went wrong — try again.'
                     }
