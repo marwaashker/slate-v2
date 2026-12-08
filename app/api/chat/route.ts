@@ -1,10 +1,12 @@
+import { ChatMessages, ColumnData } from "@/app/types";
 import { GoogleGenerativeAI } from "@google/generative-ai"
+const gemAPIKey = process.env.GEMINI_API_KEY;
+if (!gemAPIKey) throw new Error('Generative AI client not initialized');
+const genAI = new GoogleGenerativeAI(gemAPIKey)
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
-
-export async function POST(req) {
+export async function POST(req: Request) {
   try {
-    const { columns, history, message } = await req.json()
+    const { columns, history, message }: { columns: ColumnData[], history: ChatMessages[], message: string } = await req.json()
 
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" })
 
@@ -49,17 +51,17 @@ User: ${message}
       }
     })
 
-   return new Response(stream, {
-  headers: {
-    'Content-Type': 'text/plain; charset=utf-8',
-    'Transfer-Encoding': 'chunked',
-    'X-Accel-Buffering': 'no', 
-    'Cache-Control': 'no-cache, no-transform', 
-  }
-})
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Transfer-Encoding': 'chunked',
+        'X-Accel-Buffering': 'no',
+        'Cache-Control': 'no-cache, no-transform',
+      }
+    })
 
   } catch (err) {
     console.error('chat error:', err)
-    return Response.json({ error: err.message }, { status: 500 })
+    return Response.json({ error: err instanceof Error ? err.message : 'An unknown error occurred' }, { status: 500 })
   }
 }

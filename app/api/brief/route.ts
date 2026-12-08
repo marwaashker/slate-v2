@@ -1,10 +1,12 @@
+import { Task } from "@/app/types";
 import { GoogleGenerativeAI } from "@google/generative-ai"
+const gemAPIKey = process.env.GEMINI_API_KEY;
+if (!gemAPIKey) throw new Error('Generative AI client not initialized');
+const genAI = new GoogleGenerativeAI(gemAPIKey)
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
-
-export async function POST(req) {
+export async function POST(req: Request) {
   try {
-    const { tasks } = await req.json()
+    const { tasks }: { tasks: Task[] } = await req.json()
 
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" })
 
@@ -18,9 +20,9 @@ Just write naturally as if talking to them.
 
 My tasks for today:
 ${tasks.length === 0
-  ? 'No tasks yet.'
-  : tasks.map(t => `- ${t.label} (${t.priority} priority${t.done ? ', done' : ''})`).join('\n')
-}
+        ? 'No tasks yet.'
+        : tasks.map(t => `- ${t.label} (${t.priority} priority${t.done ? ', done' : ''})`).join('\n')
+      }
     `
 
     const result = await model.generateContentStream(prompt)
@@ -47,6 +49,6 @@ ${tasks.length === 0
 
   } catch (err) {
     console.error('brief error:', err)
-    return Response.json({ error: err.message }, { status: 500 })
+    return Response.json({ error: err instanceof Error ? err.message : 'An unknown error occurred' }, { status: 500 })
   }
 }

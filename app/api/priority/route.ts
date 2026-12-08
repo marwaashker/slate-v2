@@ -1,10 +1,14 @@
+import { Task } from "@/app/types";
 import { GoogleGenerativeAI } from "@google/generative-ai"
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
 
-export async function POST(req) {
+const gemAPIKey = process.env.GEMINI_API_KEY;
+if (!gemAPIKey) throw new Error('Generative AI client not initialized');
+const genAI = new GoogleGenerativeAI(gemAPIKey)
+
+export async function POST(req: Request) {
   try {
-    const { tasks } = await req.json()
+    const { tasks } : { tasks : Task[]} = await req.json()
 
     if (!tasks || tasks.length === 0) {
       return Response.json({ error: 'No tasks' }, { status: 400 })
@@ -55,6 +59,6 @@ ${taskList}
 
   } catch (err) {
     console.error('priority error:', err)
-    return Response.json({ error: err.message }, { status: 500 })
+    return Response.json({ error: err instanceof Error ? err.message : 'An unknown error occurred' }, { status: 500 })
   }
 }
