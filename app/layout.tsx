@@ -6,7 +6,7 @@ import './app.css';
 
 
 
-export const metadata : Metadata = {
+export const metadata: Metadata = {
   title: 'Slate',
   description: 'AI-powered weekly planner',
 }
@@ -14,7 +14,7 @@ export const metadata : Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <ClerkProvider>
+    <ClerkProvider afterSignOutUrl="/sign-in">
       <html lang="en">
         <head>
 
