@@ -2,12 +2,19 @@
 
 import { useState } from 'react'
 import { fetchPriority } from '../lib/api'
+import type { Task } from '../types';
 
-export function PrioritySuggestion({ todayTasks }) {
-    const [suggestions, setSuggestions] = useState([]);
+
+type PrioritySuggestionProps = {
+    todayTasks: Task[]
+}
+
+
+export function PrioritySuggestion({ todayTasks }: PrioritySuggestionProps) {
+    const [suggestions, setSuggestions] = useState('');
     const [show, setShow] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
     const [lastCall, setLastCall] = useState(0)
     const COOLDOWN_MS = 8000
 
@@ -27,13 +34,13 @@ export function PrioritySuggestion({ todayTasks }) {
             // const result = await fetchPriority(todayTasks);
             // setSuggestions(result);
 
-            await fetchPriority(todayTasks, (chunk) => {
+            await fetchPriority(todayTasks, (chunk: string) => {
                 setSuggestions(prev => prev + chunk)
             })
 
         } catch (err) {
             setError(
-                err.message.includes('Too many requests')
+                     err instanceof Error &&  err.message.includes('Too many requests')
                     ? 'Too many requests — wait a moment'
                     : 'Could not get suggestions — try again'
             )

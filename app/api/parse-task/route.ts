@@ -1,10 +1,11 @@
 import { GoogleGenerativeAI } from "@google/generative-ai"
+const gemAPIKey = process.env.GEMINI_API_KEY;
+if (!gemAPIKey) throw new Error('Generative AI client not initialized');
+const genAI = new GoogleGenerativeAI(gemAPIKey)
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
-
-export async function POST(req) {
+export async function POST(req: Request) {
     try {
-        const { input, timeZone } = await req.json()
+        const { input, timeZone }: { input: string, timeZone?: string } = await req.json()
 
         const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" })
         const today = new Date()
@@ -52,6 +53,6 @@ Parse this: "${input}"
 
     } catch (err) {
         console.error('parse-task error:', err)
-        return Response.json({ error: err.message }, { status: 500 })
+        return Response.json({ error: err instanceof Error ? err.message : 'An unknown error occurred' }, { status: 500 })
     }
 }

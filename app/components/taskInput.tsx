@@ -1,16 +1,24 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { fetchParseTask } from '../lib/api'
+import type { ColumnData, Priority } from '../types';
 
-export default function TaskInput({ colId, onAdd, columns }) {
+type TaskInputProps = {
+    colId: string;
+    onAdd: (targetColId: string, label: string, priority: Priority) => void;
+    columns: ColumnData[]
+}
+
+
+export default function TaskInput({ colId, onAdd, columns }: TaskInputProps) {
 
     const [input, setInput] = useState("");
     const [isAI, setIsAi] = useState(false);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false)
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!input.trim()) return;
         setError(null)

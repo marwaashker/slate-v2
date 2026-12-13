@@ -4,6 +4,7 @@ import { useState, useEffect, useOptimistic, startTransition } from 'react'
 import { UserButton } from '@clerk/nextjs'
 import { useSupabase } from './hooks/useSupabase'
 import { useUser } from '@clerk/nextjs'
+import type { DragStartEvent, DragEndEvent } from '@dnd-kit/core'
 import './app.css';
 import {
   DndContext,
@@ -24,25 +25,35 @@ import DailyBriefing from './components/DailyBriefing';
 import TaskItem from './components/taskItem';
 import Lottie from '../assets/lottie';
 import { fetchDailyBriefing } from './lib/api'
+import type { ColumnData, Priority, Task } from './types';
 
+type ColumnsActions =
+  { type: 'add'; colId: string; task: Task } |
+  { type: 'toggle'; taskId: string } |
+  { type: 'delete'; taskId: string } |
+  { type: 'priority'; taskId: string; priority: Priority }
 
 
 
 export default function Home() {
 
   const week = buildWeek()
-  const [activeTask, setActiveTask] = useState(null);
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   const [briefing, setBriefing] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [columns, setColumns] = useState<ColumnData[]>(() => {
+    return week.map(day => ({ ...day, tasks: [] }))
+  })
+
   const supabase = useSupabase();
   const { user } = useUser();
 
-  console.log("user", user);
+
 
 
 
@@ -91,16 +102,11 @@ export default function Home() {
   //   return week.map(day => ({ ...day, tasks: [] }))
   // })
 
-  const [columns, setColumns] = useState(() => {
-    return week.map(day => ({ ...day, tasks: [] }))
-  })
 
 
-
-
-  const [optimisticColumns, applyOptimisticColumns] = useOptimistic(columns, (current, action) => {
-    if (action.type === 'add') { return current.map(col => col.id === action.id ? { ...col, tasks: [...col.tasks, action.task] } : col) }
-    if (action.type === 'toggle') { return current.map(col => ({ ...col, task: col.tasks.map((t) => t.id === action.taskId ? { ...t, done: !t.done } : t) })) }
+  const [optimisticColumns, applyOptimisticColumns] = useOptimistic(columns, (current, action: ColumnsActions) => {
+    if (action.type === 'add') { return current.map(col => col.id === action.colId ? { ...col, tasks: [...col.tasks, action.task] } : col) }
+    if (action.type === 'toggle') { return current.map(col => ({ ...col, tasks: col.tasks.map((t) => t.id === action.taskId ? { ...t, done: !t.done } : t) })) }
     if (action.type === 'delete') { return current.map(col => ({ ...col, tasks: col.tasks.filter(t => t.id !== action.taskId) })) }
     if (action.type === 'priority') { return current.map(col => ({ ...col, tasks: col.tasks.map(t => t.id === action.taskId ? { ...t, priority: action.priority } : t) })) }
 
@@ -144,11 +150,10 @@ export default function Home() {
   }, [user?.id])
 
 
-  const todayTasks = optimisticColumns.find(col => col.id === 'day-0').tasks || [];
+  const todayTasks = optimisticColumns.find(col => col.id === 'day-0')?.tasks || [];
 
 
-
-  async function AddTodo(colId, label, priority = 'medium') {
+  async function AddTodo(colId: string, label: string, priority: Priority = 'medium') {
     if (!label || !label.trim()) return;
     if (!user) return;
     startTransition(async () => {
@@ -160,7 +165,7 @@ export default function Home() {
         user_id: user.id,
         position: 0,
       }
-      applyOptimisticColumns({ type: 'add', colId, task: { id: `opti-${Date.now()}`, newTask } })
+      applyOptimisticColumns({ type: 'add', colId, task: { id: `opti-${Date.now()}`, label: newTask.label, priority, done: false } })
 
 
       const { data, error } = await supabase
@@ -195,7 +200,7 @@ export default function Home() {
   }
 
 
-  async function deleteTodo(taskId) {
+  async function deleteTodo(taskId: string) {
 
     startTransition(async () => {
       applyOptimisticColumns({ type: 'delete', taskId })
@@ -224,7 +229,7 @@ export default function Home() {
 
 
 
-  function toggleDone(taskId) {
+  function toggleDone(taskId: string) {
     const task = columns
       .flatMap(col => col.tasks)
       .find(t => t.id === taskId)
@@ -255,7 +260,7 @@ export default function Home() {
 
   }
 
-  async function onPriority(taskId, priority) {
+  async function onPriority(taskId: string, priority: Priority) {
 
     startTransition(async () => {
       applyOptimisticColumns({ type: 'priority', taskId, priority })
@@ -282,26 +287,28 @@ export default function Home() {
 
 
   //searches all columns and tells you where a task lives
-  function findColumnById(taskId) {
+  function findColumnById(taskId: string) {
     return columns.find(col => col.tasks.some(t => t.id === taskId))
   }
 
-  function onDragStart({ active }) {
-    const col = findColumnById(active.id)
+  function onDragStart({ active }: DragStartEvent) {
+    const draggableTaskId = String(active.id)
+    const col = findColumnById(draggableTaskId)
     if (!col) return;
-    setActiveTask(col.tasks.find(t => t.id === active.id))
+    setActiveTask(col.tasks.find(t => t.id === active.id) ?? null)
 
   }
 
 
 
-  async function onDragEnd({ active, over }) {
+  async function onDragEnd({ active, over }: DragEndEvent) {
     setActiveTask(null)
 
     if (!over) return
 
-    const draggableTaskId = active.id
-    const droppableId = over.id
+
+    const draggableTaskId = String(active.id)
+    const droppableId = String(over.id)
 
     const sourceCol = findColumnById(draggableTaskId)
     if (!sourceCol) return
@@ -315,7 +322,7 @@ export default function Home() {
       if (sourceCol.id === targetCol.id) return
 
       const task = sourceCol.tasks.find(t => t.id === draggableTaskId)
-
+      if (!task) return;
       setColumns(prev => prev.map(col => {
         if (col.id === sourceCol.id) {
           // remove from old column
@@ -364,7 +371,7 @@ export default function Home() {
     // ── SCENARIO 2: different column, dropped on a task ──────
     const task = sourceCol.tasks.find(t => t.id === draggableTaskId)
     const insertIndex = targetCol.tasks.findIndex(t => t.id === droppableId)
-
+    if (!task || insertIndex === -1) return
     setColumns(prev => prev.map(col => {
       if (col.id === sourceCol.id) {
         return { ...col, tasks: col.tasks.filter(t => t.id !== draggableTaskId) }
@@ -388,15 +395,15 @@ export default function Home() {
 
 
 
-  function addSubtasks(parentTaskId, subtaskLabels) {
+  function addSubtasks(parentTaskId: string, subtaskLabels: string[]) {
     setColumns(prev => prev.map(col => {
       // find the column that has the parent task
       const parentIndex = col.tasks.findIndex(t => t.id === parentTaskId)
       if (parentIndex === -1) return col // not in this column
 
       // build subtask objects
-      const subtasks = subtaskLabels.map((label, i) => ({
-        id: Date.now() + i + 1,
+      const subtasks : Task[] = subtaskLabels.map((label, i) => ({
+        id: `subtask-${Date.now()}-${i + 1}`,
         label,
         done: false,
         priority: 'medium',
@@ -422,14 +429,11 @@ export default function Home() {
     >
 
       <div className="app">
-        <Lottie
-          loop={false}
-          autoplay={false}
-        />
+        <Lottie />
 
         <div className="topbar">
-          <div className='flex flex-row'>
-            <div className='m-auto'>
+          <div className='topbar-row'>
+            <div className='topbar-center'>
               <h1 className="app-title">Slate.</h1>
               <PrioritySuggestion todayTasks={todayTasks} />
 
@@ -439,7 +443,7 @@ export default function Home() {
 
           </div>
           <div className='signin-btn'>
-            <UserButton afterSignOutUrl="/sign-in" />
+            <UserButton/>
           </div>
 
 
@@ -496,7 +500,7 @@ export default function Home() {
       <DragOverlay>
         {activeTask ? (
           <div style={{ width: '280px' }}>
-            <TaskItem item={activeTask} onToggle={() => { }} onDelete={() => { }} isOverlay />
+            <TaskItem item={activeTask} onToggle={() => { }} onDelete={() => { }} isOverlay onPriority={() => { }} />
           </div>
         ) : null}
       </DragOverlay>

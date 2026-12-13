@@ -1,6 +1,17 @@
 import Column from './column';
+import type { ColumnData, Task, Priority } from '../types';
 
-function Board({ columns, onAdd, onToggle, onDelete, todayTasks,onAddSubtasks ,onPriority }) {
+type BoardProps = {
+    columns: ColumnData[];
+    todayTasks: Task[];
+    onAdd: (colId: string, label: string, priority?: Priority) => void;
+    onToggle: (taskId: string) => void;
+    onDelete: (taskId: string) => void;
+    onAddSubtasks: (parentTaskId: string, subtaskLabels: string[]) => void;
+    onPriority: (taskId: string, priority: Priority) => void;
+};
+
+function Board({ columns, onAdd, onToggle, onDelete, todayTasks,onAddSubtasks ,onPriority }: BoardProps) {
     return (
         <div className="board-scroll-wrap">
             <div className="board">

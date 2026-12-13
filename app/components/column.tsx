@@ -1,9 +1,23 @@
 import { useState } from 'react';
 import TaskInput from './taskInput'
 import TaskList from './taskList'
+import { ColumnData, Priority } from '../types';
+
+type ColumnProps = {
+    column: ColumnData;
+    onAdd: (colId: string, label: string, priority: Priority) => void;
+    onToggle: (taskId: string) => void;
+    onDelete: (taskId: string) => void;
+    columns: ColumnData[];
+    onAddSubtasks: (parentTaskId: string, subtaskLabels: string[]) => void;
+    onPriority: (taskId: string, priority: Priority) => void;
 
 
-function Column({ column, onAdd, onToggle, onDelete, columns, onAddSubtasks, onPriority }) {
+
+}
+
+
+function Column({ column, onAdd, onToggle, onDelete, columns, onAddSubtasks, onPriority }: ColumnProps) {
     const doneCount = column.tasks.filter(t => t.done).length;
     const PRIORITY_LIST = [{ value: 'all', label: 'All' }, { value: 'high', label: 'High' }, { value: 'medium', label: 'Medium' }, { value: 'low', label: 'Low' }]
     const [selectedPriority, setSelectedPriority] = useState('all');
@@ -38,7 +52,6 @@ function Column({ column, onAdd, onToggle, onDelete, columns, onAddSubtasks, onP
                 tasks={column.tasks}
                 onToggle={onToggle}
                 onDelete={onDelete}
-                columns={columns}
                 onAddSubtasks={onAddSubtasks}
                 onPriority={onPriority}
                 filteredTasks={filteredTasks}
