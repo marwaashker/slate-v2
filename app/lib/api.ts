@@ -80,8 +80,12 @@ export async function fetchPriority(tasks: Task[], onChunk: (chunk: string) => v
   }
 
 }
+// i have data with type any, but i want to check if it is an array of strings so make it unknown to make typechecking work
+function isStringArray(data: unknown): data is string[] {
+  return Array.isArray(data) && data.every(item => typeof item === 'string')
 
-export async function fetchSubtasks(label: string) : Promise<string[]> {
+}
+export async function fetchSubtasks(label: string): Promise<string[]> {
   const res = await fetch('/api/subtasks', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -89,6 +93,7 @@ export async function fetchSubtasks(label: string) : Promise<string[]> {
   })
   const data = await res.json()
   if (data.error) throw new Error(data.error)
+  if (!isStringArray(data)) throw new Error('Invalid response from server: ' + data)
   return data
 }
 
