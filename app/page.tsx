@@ -17,7 +17,7 @@ import {
 import { arrayMove } from '@dnd-kit/sortable';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { buildWeek } from '../utils/buildWeeks';
+import { buildWeek, buildOverdueColumn, findColumnId, resolveColumnId, toDateId, OVERDUE_ID } from '../utils/buildWeeks';
 import Board from './components/board';
 import ChatPanel from './components/ChatPanel';
 import PrioritySuggestion from './components/PrioritySuggestion';
@@ -47,7 +47,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [columns, setColumns] = useState<ColumnData[]>(() => {
-    return week.map(day => ({ ...day, tasks: [] }))
+    return [buildOverdueColumn(), ...week.map(day => ({ ...day, tasks: [] }))]
   })
 
   const supabase = useSupabase();
@@ -132,10 +132,11 @@ export default function Home() {
         return
       }
 
+      const todayId = toDateId(new Date())
       setColumns(prev => prev.map(col => ({
         ...col,
         tasks: data
-          .filter(t => t.column_id === col.id)
+          .filter(t => findColumnId(resolveColumnId(t.column_id, t.created_at), t.done, todayId) === col.id)
           .map(t => ({
             id: t.id,
             label: t.label,
@@ -150,7 +151,7 @@ export default function Home() {
   }, [user?.id])
 
 
-  const todayTasks = optimisticColumns.find(col => col.id === 'day-0')?.tasks || [];
+  const todayTasks = optimisticColumns.find(col => col.id !== OVERDUE_ID)?.tasks || [];
 
 
   async function AddTodo(colId: string, label: string, priority: Priority = 'medium') {
@@ -320,6 +321,7 @@ export default function Home() {
       const targetCol = columns.find(col => col.id === droppableId)
       if (!targetCol) return
       if (sourceCol.id === targetCol.id) return
+      if (targetCol.id === OVERDUE_ID) return // tasks can leave Overdue, not be moved into it
 
       const task = sourceCol.tasks.find(t => t.id === draggableTaskId)
       if (!task) return;
@@ -369,6 +371,7 @@ export default function Home() {
     }
 
     // ── SCENARIO 2: different column, dropped on a task ──────
+    if (targetCol.id === OVERDUE_ID) return
     const task = sourceCol.tasks.find(t => t.id === draggableTaskId)
     const insertIndex = targetCol.tasks.findIndex(t => t.id === droppableId)
     if (!task || insertIndex === -1) return

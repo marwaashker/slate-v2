@@ -1,5 +1,6 @@
 import Column from './column';
 import type { ColumnData, Task, Priority } from '../types';
+import { OVERDUE_ID } from '../../utils/buildWeeks';
 
 type BoardProps = {
     columns: ColumnData[];
@@ -12,11 +13,14 @@ type BoardProps = {
 };
 
 function Board({ columns, onAdd, onToggle, onDelete, todayTasks,onAddSubtasks ,onPriority }: BoardProps) {
+    // the Overdue column only appears when something is in it
+    const visibleColumns = columns.filter(col => col.id !== OVERDUE_ID || col.tasks.length > 0);
+
     return (
         <div className="board-scroll-wrap">
             <div className="board">
 
-                {columns.map(col => (
+                {visibleColumns.map(col => (
                     <Column
                         key={col.id}
                         column={col}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import TaskInput from './taskInput'
 import TaskList from './taskList'
 import { ColumnData, Priority } from '../types';
+import { OVERDUE_ID } from '../../utils/buildWeeks';
 
 type ColumnProps = {
     column: ColumnData;
@@ -24,7 +25,7 @@ function Column({ column, onAdd, onToggle, onDelete, columns, onAddSubtasks, onP
     const filteredTasks = selectedPriority === 'all' ? column.tasks : column.tasks.filter(task => task.priority === selectedPriority);
 
     return (
-        <div className={`column col-sm-12 ${column.isWeekend ? 'column-weekend' : ''}`}>
+        <div className={`column col-sm-12 ${column.isWeekend ? 'column-weekend' : ''} ${column.id === OVERDUE_ID ? 'column-overdue' : ''}`}>
             <div className="col-header">
                 <div>
                     <h2 className="col-label">{column.label}</h2>
@@ -44,7 +45,7 @@ function Column({ column, onAdd, onToggle, onDelete, columns, onAddSubtasks, onP
 
             </div>
 
-            <TaskInput colId={column.id} onAdd={onAdd} columns={columns} />
+            {column.id !== OVERDUE_ID && <TaskInput colId={column.id} onAdd={onAdd} columns={columns} />}
 
 
             <TaskList

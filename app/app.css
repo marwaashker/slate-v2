@@ -256,6 +256,11 @@ body {
   border-color: rgba(0, 0, 0, 0.05);
 }
 
+/* overdue column is white */
+.column-overdue {
+  background: #ffffff;
+}
+
 .col-header {
   display: flex;
   align-items: flex-start;
@@ -442,6 +447,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 4px;
   padding: 9px 10px;
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
